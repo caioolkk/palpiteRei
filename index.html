@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Palpite Rei — Calculadora Profissional de Arbitragem</title>
+  <meta name="description" content="Encontre oportunidades de lucro garantido com nossa calculadora de arbitragem esportiva avançada. Suporte a Lay, Back, Freebets e comissões.">
+  <style>
+    /* ========== CORE ========== */
+    :root {
+      --primary: #000000;
+      --secondary: #121212;
+      --accent: #ffd700;
+      --accent-glow: #ffcc00;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #ffffff;
+      --text-muted: #94a3b8;
+      --border: #475569;
+      --bg-pattern: rgba(0, 0, 0, 0.8);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --radius: 16px;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--primary);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image: 
+        linear-gradient(45deg, var(--bg-pattern) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--bg-pattern) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--bg-pattern) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--bg-pattern) 75%);
+      background-size: 50px 50px;
+      background-position: 0 0, 0 25px, 25px 0, 25px 25px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    section {
+      padding: 4rem 0;
+    }
+    h1, h2, h3 {
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    h1 {
+      font-size: 2.5rem;
+    }
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      display: inline-block;
+    }
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 50px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    p {
+      margin: 1rem 0;
+      color: var(--text-muted);
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ========== HEADER ========== */
+    header {
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .lang-selector {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--secondary);
+      padding: 0.4rem;
+      border-radius: 24px;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    /* ========== REMOVIDO: HAMBURGER E MOBILE MENU ========== */
+
+    /* ========== SECTIONS ========== */
+    .how-to-use,
+    .why-choose-us,
+    .calculator-section,
+    .results-section {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3rem;
+      margin: 3rem 0;
+      backdrop-filter: blur(10px);
+    }
+
+    .step-card,
+    .advantage-card,
+    .bet-card,
+    .result-card {
+      background: var(--secondary);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin: 1rem 0;
+      color: var(--text);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: var(--primary);
+      border-radius: 50%;
+      font-weight: bold;
+      margin-right: 0.75rem;
+    }
+
+    /* ========== CALCULATOR ========== */
+    .controls {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .control-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    .control-group label {
+      display: block;
+      margin-bottom: 0.6rem;
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--text);
+    }
+    .add-bet-btn {
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .bet-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.8rem;
+      margin: 2rem 0;
+    }
+    .remove-bet-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 1.4rem;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-top: 0.5rem;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .calculate-btn {
+      width: 100%;
+      padding: 1.1rem;
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
+
+    /* ========== HERO BUTTONS ========== */
+    .hero-buttons {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .hero-btn {
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      min-width: 160px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--primary);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+
+    /* ========== RESULTS ========== */
+    .results-section {
+      display: none;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .result-card {
+      text-align: center;
+      padding: 1.8rem;
+    }
+    .result-label {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 0.8rem;
+    }
+    .result-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .result-value.profit {
+      color: var(--success);
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: rgba(0, 0, 0, 0.95);
+      padding: 3rem 0;
+      margin-top: 4rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      /* ✅ REMOVIDO: .hamburger { display: flex; } */
+      .nav-menu {
+        /* Mantém apenas o seletor de idiomas no mobile */
+        display: flex;
+        gap: 0.5rem;
+      }
+      .controls {
+        flex-direction: column;
+      }
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+      .bet-cards {
+        grid-template-columns: 1fr;
+      }
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      .hero-btn {
+        width: 100%;
+        max-width: 300px;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container header-content">
+      <a href="#" class="logo">👑 Palpite Rei</a>
+      <!-- ✅ NO MOBILE: SÓ IDIOMAS -->
+      <div class="lang-selector">
+        <button class="lang-btn active" data-lang="pt-BR">PT</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+    </div>
+    <!-- ✅ MENU HAMBÚRGUER TOTALMENTE REMOVIDO -->
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1 data-key="heroTitle">Calculadora Profissional de Arbitragem</h1>
+      <p data-key="heroDesc">Encontre oportunidades de lucro garantido entre diferentes casas de apostas com precisão matemática. Suporte a Back, Lay, Freebets e comissões.</p>
+      
+      <div class="hero-buttons">
+        <a href="#calculadora" class="hero-btn btn-primary" data-key="calculateNowBtn">Calcular Agora</a>
+        <a href="#como-usar" class="hero-btn btn-outline" data-key="howItWorksBtn">Como Funciona</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Como Usar -->
+  <section id="como-usar" class="how-to-use">
+    <div class="container">
+      <h2 data-key="howToUseTitle">Como Usar</h2>
+      <div class="step-card">
+        <h3><span class="step-number">1</span> <span data-key="step1Title">Adicione suas apostas</span></h3>
+        <p data-key="step1Desc">Insira a odd oferecida por cada casa de aposta para o mesmo evento esportivo.</p>
+      </div>
+      <div class="step-card">
+        <h3><span class="step-number">2</span> <span data-key="step2Title">Configure parâmetros</span></h3>
+        <p data-key="step2Desc">Defina se é Back ou Lay, se é Freebet, comissão e stake total.</p>
+      </div>
+      <div class="step-card">
+        <h3><span class="step-number">3</span> <span data-key="step3Title">Calcule e aposte</span></h3>
+        <p data-key="step3Desc">Clique em calcular e siga os valores sugeridos para lucro garantido.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Por Que Escolher -->
+  <section id="por-que-escolher" class="why-choose-us">
+    <div class="container">
+      <h2 data-key="whyChooseTitle">Por Que Escolher o Palpite Rei?</h2>
+      <div class="advantage-card">
+        <h3 data-key="advantage1Title">⚡ Precisão Matemática</h3>
+        <p data-key="advantage1Desc">Cálculos baseados em fórmulas profissionais de arbitragem esportiva.</p>
+      </div>
+      <div class="advantage-card">
+        <h3 data-key="advantage2Title">🌐 Multilíngue</h3>
+        <p data-key="advantage2Desc">Interface disponível em Português, Inglês e Espanhol.</p>
+      </div>
+      <div class="advantage-card">
+        <h3 data-key="advantage3Title">📱 Totalmente Responsivo</h3>
+        <p data-key="advantage3Desc">Funciona perfeitamente em qualquer dispositivo, mobile ou desktop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculadora -->
+  <section id="calculadora" class="calculator-section">
+    <div class="container">
+      <h2 data-key="calculatorTitle">Calculadora de Arbitragem</h2>
+      <p data-key="calculatorDesc">Insira as odds de pelo menos 2 casas de apostas para calcular sua oportunidade de lucro.</p>
+
+      <div class="controls">
+        <div class="control-group">
+          <label for="totalStake" data-key="totalStakeLabel">Stake Total (R$)</label>
+          <input type="number" id="totalStake" value="100" min="1">
+        </div>
+        <button class="add-bet-btn" id="addBet" data-key="addBetBtn">+ Adicionar Aposta</button>
+      </div>
+
+      <div class="bet-cards" id="betCards"></div>
+
+      <button class="calculate-btn" id="calculateBtn" data-key="calculateBtn">Calcular Arbitragem</button>
+    </div>
+  </section>
+
+  <!-- Resultados -->
+  <section class="results-section" id="resultsSection">
+    <div class="container">
+      <h2 data-key="resultsTitle">Resultados da Arbitragem</h2>
+      <div class="results-grid">
+        <div class="result-card">
+          <div class="result-label" data-key="totalInvestedLabel">Total Investido</div>
+          <div class="result-value" id="totalInvested">R$ 100,00</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label" data-key="totalReturnLabel">Retorno Garantido</div>
+          <div class="result-value" id="totalReturn">R$ 102,50</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label" data-key="profitLabel">Lucro Líquido</div>
+          <div class="result-value profit" id="profit">R$ 2,50</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label" data-key="roiLabel">ROI</div>
+          <div class="result-value profit" id="roi">2,50%</div>
+        </div>
+      </div>
+      <div id="stakesList">
+        <h3 data-key="stakesHeader">Quanto apostar em cada casa:</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p data-key="footerText">&copy; 2025 Palpite Rei. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      'pt-BR': {
+        heroTitle: 'Calculadora Profissional de Arbitragem',
+        heroDesc: 'Encontre oportunidades de lucro garantido entre diferentes casas de apostas com precisão matemática. Suporte a Back, Lay, Freebets e comissões.',
+        calculateNowBtn: 'Calcular Agora',
+        howItWorksBtn: 'Como Funciona',
+        howToUseLink: 'Como Usar',
+        whyChooseLink: 'Por Que Escolher',
+        calculatorLink: 'Calculadora',
+        howToUseTitle: 'Como Usar',
+        step1Title: 'Adicione suas apostas',
+        step1Desc: 'Insira a odd oferecida por cada casa de aposta para o mesmo evento esportivo.',
+        step2Title: 'Configure parâmetros',
+        step2Desc: 'Defina se é Back ou Lay, se é Freebet, comissão e stake total.',
+        step3Title: 'Calcule e aposte',
+        step3Desc: 'Clique em calcular e siga os valores sugeridos para lucro garantido.',
+        whyChooseTitle: 'Por Que Escolher o Palpite Rei?',
+        advantage1Title: '⚡ Precisão Matemática',
+        advantage1Desc: 'Cálculos baseados em fórmulas profissionais de arbitragem esportiva.',
+        advantage2Title: '🌐 Multilíngue',
+        advantage2Desc: 'Interface disponível em Português, Inglês e Espanhol.',
+        advantage3Title: '📱 Totalmente Responsivo',
+        advantage3Desc: 'Funciona perfeitamente em qualquer dispositivo, mobile ou desktop.',
+        calculatorTitle: 'Calculadora de Arbitragem',
+        calculatorDesc: 'Insira as odds de pelo menos 2 casas de apostas para calcular sua oportunidade de lucro.',
+        totalStakeLabel: 'Stake Total (R$)',
+        addBetBtn: '+ Adicionar Aposta',
+        calculateBtn: 'Calcular Arbitragem',
+        oddPlaceholder: 'Odd (ex: 2.10)',
+        layOption: 'Lay (apostar contra)',
+        freebetOption: 'Freebet',
+        commissionLabel: 'Comissão (%)',
+        minBets: 'Adicione pelo menos 2 apostas.',
+        invalidOdd: 'Odd inválida na Aposta',
+        noArbitrage: 'Não há oportunidade de arbitragem com essas odds.',
+        back: 'Back',
+        lay: 'Lay',
+        freebet: 'Freebet',
+        resultsTitle: 'Resultados da Arbitragem',
+        totalInvestedLabel: 'Total Investido',
+        totalReturnLabel: 'Retorno Garantido',
+        profitLabel: 'Lucro Líquido',
+        roiLabel: 'ROI',
+        stakesHeader: 'Quanto apostar em cada casa:',
+        footerText: '&copy; 2025 Palpite Rei. Todos os direitos reservados.'
+      },
+      'en': {
+        heroTitle: 'Professional Arbitrage Calculator',
+        heroDesc: 'Find guaranteed profit opportunities across bookmakers with mathematical precision. Supports Back, Lay, Freebets, and commissions.',
+        calculateNowBtn: 'Calculate Now',
+        howItWorksBtn: 'How It Works',
+        howToUseLink: 'How to Use',
+        whyChooseLink: 'Why Choose Us',
+        calculatorLink: 'Calculator',
+        howToUseTitle: 'How to Use',
+        step1Title: 'Add your bets',
+        step1Desc: 'Enter the odds offered by each bookmaker for the same sports event.',
+        step2Title: 'Set parameters',
+        step2Desc: 'Define if it’s Back or Lay, if it’s a Freebet, commission, and total stake.',
+        step3Title: 'Calculate and bet',
+        step3Desc: 'Click calculate and follow the suggested values for guaranteed profit.',
+        whyChooseTitle: 'Why Choose Palpite Rei?',
+        advantage1Title: '⚡ Mathematical Precision',
+        advantage1Desc: 'Calculations based on professional sports arbitrage formulas.',
+        advantage2Title: '🌐 Multilingual',
+        advantage2Desc: 'Interface available in Portuguese, English, and Spanish.',
+        advantage3Title: '📱 Fully Responsive',
+        advantage3Desc: 'Works perfectly on any device, mobile or desktop.',
+        calculatorTitle: 'Arbitrage Calculator',
+        calculatorDesc: 'Enter odds from at least 2 bookmakers to calculate your profit opportunity.',
+        totalStakeLabel: 'Total Stake ($)',
+        addBetBtn: '+ Add Bet',
+        calculateBtn: 'Calculate Arbitrage',
+        oddPlaceholder: 'Odds (e.g.: 2.10)',
+        layOption: 'Lay (bet against)',
+        freebetOption: 'Freebet',
+        commissionLabel: 'Commission (%)',
+        minBets: 'Add at least 2 bets.',
+        invalidOdd: 'Invalid odds in Bet',
+        noArbitrage: 'No arbitrage opportunity with these odds.',
+        back: 'Back',
+        lay: 'Lay',
+        freebet: 'Freebet',
+        resultsTitle: 'Arbitrage Results',
+        totalInvestedLabel: 'Total Invested',
+        totalReturnLabel: 'Guaranteed Return',
+        profitLabel: 'Net Profit',
+        roiLabel: 'ROI',
+        stakesHeader: 'How much to bet on each bookmaker:',
+        footerText: '&copy; 2025 Palpite Rei. All rights reserved.'
+      },
+      'es': {
+        heroTitle: 'Calculadora Profesional de Arbitraje',
+        heroDesc: 'Encuentra oportunidades de beneficio garantizado entre casas de apuestas con precisión matemática. Soporta Back, Lay, Freebets y comisiones.',
+        calculateNowBtn: 'Calcular Ahora',
+        howItWorksBtn: 'Cómo Funciona',
+        howToUseLink: 'Cómo Usar',
+        whyChooseLink: 'Por Qué Elegirnos',
+        calculatorLink: 'Calculadora',
+        howToUseTitle: 'Cómo Usar',
+        step1Title: 'Añade tus apuestas',
+        step1Desc: 'Ingresa la cuota ofrecida por cada casa de apuestas para el mismo evento deportivo.',
+        step2Title: 'Configura parámetros',
+        step2Desc: 'Define si es Back o Lay, si es Freebet, comisión y stake total.',
+        step3Title: 'Calcula y apuesta',
+        step3Desc: 'Haz clic en calcular y sigue los valores sugeridos para beneficio garantizado.',
+        whyChooseTitle: '¿Por Qué Elegir Palpite Rei?',
+        advantage1Title: '⚡ Precisión Matemática',
+        advantage1Desc: 'Cálculos basados en fórmulas profesionales de arbitraje deportivo.',
+        advantage2Title: '🌐 Multilingüe',
+        advantage2Desc: 'Interfaz disponible en portugués, inglés y español.',
+        advantage3Title: '📱 Totalmente Responsivo',
+        advantage3Desc: 'Funciona perfectamente en cualquier dispositivo, móvil o escritorio.',
+        calculatorTitle: 'Calculadora de Arbitraje',
+        calculatorDesc: 'Ingresa cuotas de al menos 2 casas de apuestas para calcular tu oportunidad de beneficio.',
+        totalStakeLabel: 'Stake Total (€)',
+        addBetBtn: '+ Añadir Apuesta',
+        calculateBtn: 'Calcular Arbitraje',
+        oddPlaceholder: 'Cuota (ej: 2.10)',
+        layOption: 'Lay (apostar en contra)',
+        freebetOption: 'Freebet',
+        commissionLabel: 'Comisión (%)',
+        minBets: 'Añade al menos 2 apuestas.',
+        invalidOdd: 'Cuota inválida en Apuesta',
+        noArbitrage: 'No hay oportunidad de arbitraje con estas cuotas.',
+        back: 'Back',
+        lay: 'Lay',
+        freebet: 'Freebet',
+        resultsTitle: 'Resultados del Arbitraje',
+        totalInvestedLabel: 'Total Invertido',
+        totalReturnLabel: 'Retorno Garantizado',
+        profitLabel: 'Ganancia Neta',
+        roiLabel: 'ROI',
+        stakesHeader: 'Cuánto apostar en cada casa:',
+        footerText: '&copy; 2025 Palpite Rei. Todos los derechos reservados.'
+      }
+    };
+
+    let currentLang = 'pt-BR';
+    const MAX_BETS = 5;
+
+    const translatableElements = document.querySelectorAll('[data-key]');
+    const allLangButtons = document.querySelectorAll('.lang-btn');
+
+    const elements = {
+      langButtons: allLangButtons,
+      addBetBtn: document.getElementById('addBet'),
+      betCards: document.getElementById('betCards'),
+      calculateBtn: document.getElementById('calculateBtn'),
+      resultsSection: document.getElementById('resultsSection'),
+      stakesList: document.getElementById('stakesList'),
+      totalInvested: document.getElementById('totalInvested'),
+      totalReturn: document.getElementById('totalReturn'),
+      profit: document.getElementById('profit'),
+      roi: document.getElementById('roi'),
+      totalStake: document.getElementById('totalStake')
+    };
+
+    function showToast(msg) {
+      alert(msg);
+    }
+
+    function updateLangUI() {
+      const t = translations[currentLang];
+      translatableElements.forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (t[key] !== undefined) {
+          el.innerHTML = t[key];
+        }
+      });
+      
+      document.querySelectorAll('.bet-card').forEach(card => {
+        const labels = card.querySelectorAll('label');
+        const checkboxes = card.querySelectorAll('.checkbox-item label');
+        if (labels[0]) labels[0].textContent = t.oddPlaceholder;
+        if (labels[2]) labels[2].textContent = t.commissionLabel;
+        if (checkboxes[0]) checkboxes[0].textContent = t.layOption;
+        if (checkboxes[1]) checkboxes[1].textContent = t.freebetOption;
+      });
+    }
+
+    elements.langButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLang = btn.dataset.lang;
+        updateLangUI();
+      });
+    });
+
+    function addBetCard() {
+      const cards = document.querySelectorAll('.bet-card');
+      if (cards.length >= MAX_BETS) {
+        showToast(translations[currentLang].minBets);
+        return;
+      }
+      const t = translations[currentLang];
+      const id = cards.length + 1;
+      const card = document.createElement('div');
+      card.className = 'bet-card';
+      card.innerHTML = `
+        <h3>Aposta ${id}</h3>
+        <div class="form-group">
+          <label>${t.oddPlaceholder}</label>
+          <input type="number" class="odd-input" step="0.01" min="1.01" value="${(2 + Math.random() * 0.5).toFixed(2)}">
+        </div>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input type="checkbox" class="lay-checkbox">
+            <label>${t.layOption}</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" class="freebet-checkbox">
+            <label>${t.freebetOption}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>${t.commissionLabel}</label>
+          <input type="number" class="commission-input" step="0.1" min="0" max="10" value="0">
+        </div>
+        <button class="remove-bet-btn" onclick="removeBetCard(this)">×</button>
+      `;
+      elements.betCards.appendChild(card);
+    }
+
+    window.removeBetCard = function(button) {
+      const card = button.closest('.bet-card');
+      if (card) {
+        card.remove();
+        document.querySelectorAll('.bet-card').forEach((c, idx) => {
+          c.querySelector('h3').textContent = `Aposta ${idx + 1}`;
+        });
+      }
+    };
+
+    function calculateArbitrage() {
+      const totalStake = parseFloat(elements.totalStake.value) || 100;
+      const cards = document.querySelectorAll('.bet-card');
+      if (cards.length < 2) {
+        showToast(translations[currentLang].minBets);
+        return;
+      }
+
+      const bets = [];
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const oddInput = card.querySelector('.odd-input');
+        const layCheckbox = card.querySelector('.lay-checkbox');
+        const freebetCheckbox = card.querySelector('.freebet-checkbox');
+        const commissionInput = card.querySelector('.commission-input');
+
+        const odd = parseFloat(oddInput.value);
+        if (!odd || odd <= 1) {
+          showToast(`${translations[currentLang].invalidOdd} ${i + 1}`);
+          return;
+        }
+
+        const isLay = layCheckbox.checked;
+        const isFreebet = freebetCheckbox.checked;
+        const commission = parseFloat(commissionInput.value) || 0;
+
+        bets.push({ odd, isLay, isFreebet, commission });
+      }
+
+      const processedOdds = bets.map(bet => bet.isLay ? bet.odd / (bet.odd - 1) : bet.odd);
+      const sumImplied = processedOdds.reduce((sum, o) => sum + (1 / o), 0);
+
+      if (sumImplied >= 1) {
+        showToast(translations[currentLang].noArbitrage);
+        elements.resultsSection.style.display = 'none';
+        return;
+      }
+
+      const stakes = processedOdds.map(o => (totalStake * (1 / o)) / sumImplied);
+      const returns = stakes.map((s, i) => {
+        let gross = s * processedOdds[i];
+        if (!bets[i].isFreebet && bets[i].commission > 0) {
+          const profit = gross - s;
+          const net = profit * (1 - bets[i].commission / 100);
+          return s + net;
+        }
+        return gross;
+      });
+
+      const guaranteedReturn = returns[0];
+      const effectiveStake = stakes.reduce((sum, s, i) => sum + (bets[i].isFreebet ? 0 : s), 0);
+      const profit = guaranteedReturn - effectiveStake;
+      const roi = effectiveStake > 0 ? (profit / effectiveStake) * 100 : 0;
+
+      elements.totalInvested.textContent = `R$ ${effectiveStake.toFixed(2)}`;
+      elements.totalReturn.textContent = `R$ ${guaranteedReturn.toFixed(2)}`;
+      elements.profit.textContent = `R$ ${profit.toFixed(2)}`;
+      elements.profit.className = profit > 0 ? 'result-value profit' : 'result-value';
+      elements.roi.textContent = `${roi.toFixed(2)}%`;
+      elements.roi.className = roi > 0 ? 'result-value profit' : 'result-value';
+
+      elements.stakesList.innerHTML = `<h3>${translations[currentLang].stakesHeader}</h3>`;
+      stakes.forEach((stake, i) => {
+        const div = document.createElement('div');
+        div.style.margin = '1rem 0';
+        let type = bets[i].isLay ? translations[currentLang].lay : translations[currentLang].back;
+        if (bets[i].isFreebet) type += ` + ${translations[currentLang].freebet}`;
+        div.textContent = `Aposta ${i + 1} (${type}): R$ ${stake.toFixed(2)}`;
+        elements.stakesList.appendChild(div);
+      });
+
+      elements.resultsSection.style.display = 'block';
+      elements.resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    elements.addBetBtn.addEventListener('click', addBetCard);
+    elements.calculateBtn.addEventListener('click', calculateArbitrage);
+
+    window.addEventListener('load', () => {
+      addBetCard();
+      addBetCard();
+      updateLangUI();
+    });
+  </script>
+</body>
+</html>
